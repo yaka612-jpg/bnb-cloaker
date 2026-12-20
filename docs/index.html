@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BNB Cloaker — Hide Your IP on BNB Chain</title>
+  <meta name="description" content="Check BNB balances and relay signed transactions without leaking your IP using the Nym mixnet." />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-dot" aria-hidden="true"></div>
+        <div>
+          <h1>BNB Cloaker</h1>
+          <p class="subtitle">Check BNB balances &amp; send transactions without leaking your home IP.</p>
+        </div>
+      </div>
+      <div id="status-pill" class="pill pill-green">
+        <span class="dot"></span>
+        <span id="status-pill-text">IP Hidden · Nym Mixnet Ready · Kill-Switch ON</span>
+      </div>
+    </header>
+
+    <main class="grid-3">
+      <!-- Card 1 -->
+      <section class="card" id="card-shield">
+        <div class="card-head">
+          <span class="step-badge">1</span>
+          <h2>IP Shield &amp; Kill-Switch</h2>
+        </div>
+        <ul class="bullet-list">
+          <li>Hides your IP through 3 encrypted Nym hops.</li>
+          <li>Auto-blocks requests if the mixnet drops.</li>
+        </ul>
+        <div class="state-box" id="tunnel-state-box">
+          <div class="kv-row"><span>Tunnel Status</span><strong id="tunnel-status">Connected (Fast Verify)</strong></div>
+          <div class="kv-row"><span>Active Route</span><strong id="tunnel-route">Entry → Mix (3-Hop) → BSC RPC</strong></div>
+          <div class="kv-row"><span>Clearnet Leaks</span><strong id="clearnet-leaks" class="ok-text">0</strong></div>
+          <div class="kv-row"><span>Blocked Attempts</span><strong id="blocked-attempts">0</strong></div>
+        </div>
+        <div class="btn-stack">
+          <button id="btn-connect" class="btn btn-primary" type="button">Connect Nym Mixnet</button>
+          <button id="btn-drop" class="btn btn-danger-outline" type="button">Simulate Tunnel Drop (Test Fail-Closed)</button>
+        </div>
+        <label class="toggle-line">
+          <input type="checkbox" id="chk-live-wasm" />
+          <span>Attempt live browser WASM gateway bootstrap</span>
+        </label>
+        <div class="note-box" id="shield-feedback">Ready. Zero clearnet fallback is permitted while shield is ON.</div>
+      </section>
+
+      <!-- Card 2 -->
+      <section class="card" id="card-portfolio">
+        <div class="card-head">
+          <span class="step-badge">2</span>
+          <h2>Private BNB Balance Check</h2>
+        </div>
+        <ul class="bullet-list">
+          <li>Reads 4 balances + BNB price in 1 batched call.</li>
+          <li>Pads packet size so observers cannot fingerprint reads.</li>
+        </ul>
+        <label class="field-label" for="wallet-input">BNB Smart Chain Address</label>
+        <div class="input-row">
+          <input id="wallet-input" type="text" value="0x8894E0a0c962CB723c1976a4421c95949bE2D4E3" spellcheck="false" />
+          <button id="btn-metamask" class="btn btn-ghost" type="button">Wallet</button>
+        </div>
+        <button id="btn-check-balances" class="btn btn-primary full-w" type="button">Check Balances Privately</button>
+        <div class="balances-grid" id="balances-grid">
+          <div class="bal-tile"><span>BNB</span><strong id="bal-bnb">—</strong></div>
+          <div class="bal-tile"><span>USDT</span><strong id="bal-usdt">—</strong></div>
+          <div class="bal-tile"><span>USDC</span><strong id="bal-usdc">—</strong></div>
+          <div class="bal-tile"><span>WBNB</span><strong id="bal-wbnb">—</strong></div>
+        </div>
+        <div class="total-bar">
+          <span>BNB/USD: <strong id="bnb-price">—</strong></span>
+          <span>Total: <strong id="total-usd">—</strong></span>
+        </div>
+        <div class="note-box" id="balance-feedback">Click above to run 1 live Multicall3 check on BSC Mainnet (#56).</div>
+      </section>
+
+      <!-- Card 3 -->
+      <section class="card" id="card-relay">
+        <div class="card-head">
+          <span class="step-badge">3</span>
+          <h2>Private Signed Tx Relay</h2>
+        </div>
+        <ul class="bullet-list">
+          <li>Relays raw signed txs without exposing your IP.</li>
+          <li>Adds fixed padding &amp; random delay against tracking.</li>
+        </ul>
+        <label class="field-label" for="tx-input">Signed Raw Transaction (0x...)</label>
+        <textarea id="tx-input" rows="3" placeholder="0x02f8... signed raw BSC transaction"></textarea>
+        <div class="btn-row">
+          <button id="btn-sample-tx" class="btn btn-ghost" type="button">Load Sample Tx</button>
+          <button id="btn-broadcast" class="btn btn-primary" type="button">Relay Privately</button>
+        </div>
+        <div class="proof-box" id="relay-proof">
+          <div class="kv-row"><span>Packet Envelope</span><strong id="proof-packet">2048 B Uniform</strong></div>
+          <div class="kv-row"><span>Timing Jitter</span><strong id="proof-jitter">— ms</strong></div>
+          <div class="kv-row"><span>Sender IP Sent</span><strong class="ok-text">NONE (Stripped)</strong></div>
+          <div class="kv-row"><span>Envelope Hash</span><strong id="proof-hash" class="mono">—</strong></div>
+        </div>
+        <div class="note-box" id="relay-feedback">Sample mode runs a safe dry-run envelope check without spending BNB.</div>
+      </section>
+    </main>
+
+    <footer class="proof-strip">
+      <div class="metric"><span>Calls Batched</span><strong id="m-batch">5 → 1</strong></div>
+      <div class="metric"><span>Packet Size</span><strong id="m-bytes">2048 B Uniform</strong></div>
+      <div class="metric"><span>Leak Reduction</span><strong id="m-reduction">93.1%</strong></div>
+      <div class="metric"><span>Clearnet Leaks</span><strong id="m-leaks" class="ok-text">0</strong></div>
+      <div class="metric"><span>Network</span><strong>BSC Mainnet #56</strong></div>
+    </footer>
+  </div>
+  <script type="module" src="./assets/app.js"></script>
+</body>
+</html>
