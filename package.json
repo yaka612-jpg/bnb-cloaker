@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test test/*.test.ts",
     "verify": "npm run typecheck && npm run build && npm test",
-    "capture": "tsx scripts/capture.ts"
+    "capture": "tsx scripts/live-nym-check.ts --shots",
+    "verify:live": "tsx scripts/live-nym-check.ts"
   },
   "dependencies": {
     "@nymproject/mix-fetch": "3.1.2",

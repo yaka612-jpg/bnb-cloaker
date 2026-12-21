@@ -107,6 +107,16 @@ h1 {
   background: #ef4444;
 }
 
+.pill-amber {
+  border-color: #fbbf24;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.pill-amber .dot {
+  background: #f59e0b;
+}
+
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

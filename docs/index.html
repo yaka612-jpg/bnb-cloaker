@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BNB Cloaker — Hide Your IP on BNB Chain</title>
-  <meta name="description" content="Check BNB balances and relay signed transactions without leaking your IP using the Nym mixnet." />
+  <meta name="description" content="Check BNB balances and prepare signed transactions through the Nym mixnet so RPC nodes do not see your IP." />
   <link rel="stylesheet" href="./assets/styles.css" />
 </head>
 <body>
@@ -14,12 +14,12 @@
         <div class="logo-dot" aria-hidden="true"></div>
         <div>
           <h1>BNB Cloaker</h1>
-          <p class="subtitle">Check BNB balances &amp; send transactions without leaking your home IP.</p>
+          <p class="subtitle">Check BNB balances through the Nym mixnet, so RPC nodes never see your home IP.</p>
         </div>
       </div>
-      <div id="status-pill" class="pill pill-green">
+      <div id="status-pill" class="pill pill-red">
         <span class="dot"></span>
-        <span id="status-pill-text">IP Hidden · Nym Mixnet Ready · Kill-Switch ON</span>
+        <span id="status-pill-text">Not connected · All traffic blocked</span>
       </div>
     </header>
 
@@ -28,27 +28,33 @@
       <section class="card" id="card-shield">
         <div class="card-head">
           <span class="step-badge">1</span>
-          <h2>IP Shield &amp; Kill-Switch</h2>
+          <h2>Connect &amp; Prove Your IP Is Hidden</h2>
         </div>
         <ul class="bullet-list">
-          <li>Hides your IP through 3 encrypted Nym hops.</li>
-          <li>Auto-blocks requests if the mixnet drops.</li>
+          <li>Live mode sends traffic through the Nym mixnet.</li>
+          <li>If the tunnel drops, every request is blocked.</li>
         </ul>
         <div class="state-box" id="tunnel-state-box">
-          <div class="kv-row"><span>Tunnel Status</span><strong id="tunnel-status">Connected (Fast Verify)</strong></div>
-          <div class="kv-row"><span>Active Route</span><strong id="tunnel-route">Entry → Mix (3-Hop) → BSC RPC</strong></div>
-          <div class="kv-row"><span>Clearnet Leaks</span><strong id="clearnet-leaks" class="ok-text">0</strong></div>
-          <div class="kv-row"><span>Blocked Attempts</span><strong id="blocked-attempts">0</strong></div>
+          <div class="kv-row"><span>Tunnel</span><strong id="tunnel-status" class="err-text">Offline (fail-closed)</strong></div>
+          <div class="kv-row"><span>Route</span><strong id="tunnel-route">All traffic blocked</strong></div>
+          <div class="kv-row"><span>Direct (non-Nym) requests</span><strong id="clearnet-leaks" class="ok-text">0</strong></div>
+          <div class="kv-row"><span>Blocked attempts</span><strong id="blocked-attempts">0</strong></div>
         </div>
         <div class="btn-stack">
           <button id="btn-connect" class="btn btn-primary" type="button">Connect Nym Mixnet</button>
-          <button id="btn-drop" class="btn btn-danger-outline" type="button">Simulate Tunnel Drop (Test Fail-Closed)</button>
+          <button id="btn-ip-proof" class="btn btn-ghost" type="button">Show My IP vs Nym IP</button>
+          <button id="btn-drop" class="btn btn-danger-outline" type="button">Simulate Tunnel Drop</button>
+        </div>
+        <div class="proof-box">
+          <div class="kv-row"><span>Your direct IP</span><strong id="ip-direct" class="mono">—</strong></div>
+          <div class="kv-row"><span>IP seen via Nym</span><strong id="ip-nym" class="mono">—</strong></div>
+          <div class="kv-row"><span>Result</span><strong id="ip-verdict">—</strong></div>
         </div>
         <label class="toggle-line">
-          <input type="checkbox" id="chk-live-wasm" />
-          <span>Attempt live browser WASM gateway bootstrap</span>
+          <input type="checkbox" id="chk-demo" />
+          <span>Demo mode (direct RPC, IP is NOT hidden)</span>
         </label>
-        <div class="note-box" id="shield-feedback">Ready. Zero clearnet fallback is permitted while shield is ON.</div>
+        <div class="note-box" id="shield-feedback">Click Connect. First start takes about 15 seconds.</div>
       </section>
 
       <!-- Card 2 -->
@@ -58,8 +64,8 @@
           <h2>Private BNB Balance Check</h2>
         </div>
         <ul class="bullet-list">
-          <li>Reads 4 balances + BNB price in 1 batched call.</li>
-          <li>Pads packet size so observers cannot fingerprint reads.</li>
+          <li>5 lookups merged into 1 request (BSC Mainnet).</li>
+          <li>Request body is padded to fixed-size blocks.</li>
         </ul>
         <label class="field-label" for="wallet-input">BNB Smart Chain Address</label>
         <div class="input-row">
@@ -77,40 +83,40 @@
           <span>BNB/USD: <strong id="bnb-price">—</strong></span>
           <span>Total: <strong id="total-usd">—</strong></span>
         </div>
-        <div class="note-box" id="balance-feedback">Click above to run 1 live Multicall3 check on BSC Mainnet (#56).</div>
+        <div class="note-box" id="balance-feedback">Connect first, then check. Reads live data from BSC Mainnet (#56).</div>
       </section>
 
       <!-- Card 3 -->
       <section class="card" id="card-relay">
         <div class="card-head">
           <span class="step-badge">3</span>
-          <h2>Private Signed Tx Relay</h2>
+          <h2>Private Tx Relay (Dry-Run)</h2>
         </div>
         <ul class="bullet-list">
-          <li>Relays raw signed txs without exposing your IP.</li>
-          <li>Adds fixed padding &amp; random delay against tracking.</li>
+          <li>Builds the padded request for a signed tx.</li>
+          <li>Dry-run only. Nothing is broadcast, no BNB spent.</li>
         </ul>
         <label class="field-label" for="tx-input">Signed Raw Transaction (0x...)</label>
         <textarea id="tx-input" rows="3" placeholder="0x02f8... signed raw BSC transaction"></textarea>
         <div class="btn-row">
           <button id="btn-sample-tx" class="btn btn-ghost" type="button">Load Sample Tx</button>
-          <button id="btn-broadcast" class="btn btn-primary" type="button">Relay Privately</button>
+          <button id="btn-broadcast" class="btn btn-primary" type="button">Build Private Request</button>
         </div>
         <div class="proof-box" id="relay-proof">
-          <div class="kv-row"><span>Packet Envelope</span><strong id="proof-packet">2048 B Uniform</strong></div>
-          <div class="kv-row"><span>Timing Jitter</span><strong id="proof-jitter">— ms</strong></div>
-          <div class="kv-row"><span>Sender IP Sent</span><strong class="ok-text">NONE (Stripped)</strong></div>
-          <div class="kv-row"><span>Envelope Hash</span><strong id="proof-hash" class="mono">—</strong></div>
+          <div class="kv-row"><span>Route</span><strong id="proof-route">—</strong></div>
+          <div class="kv-row"><span>Padded body</span><strong id="proof-packet">—</strong></div>
+          <div class="kv-row"><span>Random delay</span><strong id="proof-jitter">— ms</strong></div>
+          <div class="kv-row"><span>Body hash</span><strong id="proof-hash" class="mono">—</strong></div>
         </div>
-        <div class="note-box" id="relay-feedback">Sample mode runs a safe dry-run envelope check without spending BNB.</div>
+        <div class="note-box" id="relay-feedback">The sample tx is a test value, not a real transaction.</div>
       </section>
     </main>
 
     <footer class="proof-strip">
-      <div class="metric"><span>Calls Batched</span><strong id="m-batch">5 → 1</strong></div>
-      <div class="metric"><span>Packet Size</span><strong id="m-bytes">2048 B Uniform</strong></div>
-      <div class="metric"><span>Leak Reduction</span><strong id="m-reduction">93.1%</strong></div>
-      <div class="metric"><span>Clearnet Leaks</span><strong id="m-leaks" class="ok-text">0</strong></div>
+      <div class="metric"><span>Mode</span><strong id="m-mode">Not connected</strong></div>
+      <div class="metric"><span>Calls Merged</span><strong id="m-batch">5 → 1</strong></div>
+      <div class="metric"><span>Last Body Size</span><strong id="m-bytes">—</strong></div>
+      <div class="metric"><span>IP Proof</span><strong id="m-ipproof">Not run</strong></div>
       <div class="metric"><span>Network</span><strong>BSC Mainnet #56</strong></div>
     </footer>
   </div>
